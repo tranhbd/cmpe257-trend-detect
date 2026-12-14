@@ -30,3 +30,40 @@ The model trains on earlier windows from 80% of the topics. The training fits an
 We split the data by topic, keep 20% of the topics for testing (49 topics out of 241 topics) to see how well it detects emerging interest in unseen topics. Of the remaining 192 topics, 153 topics are used for training and 39 topics for validation. We validate with different scalar C = 0.1, 1, 10, and 100. Then retrain the SVM on all 192 topics.
 
 ## Stage 2 - Geographic forecasting
+
+For topics identified as emerging, we forecast future search interest across 15 U.S. states. Each geographic record contains a topic, state, week, and Google Trends interest score.
+
+The model uses the three most recent weekly interest scores for a topic in each state as input features. It predicts the state's interest score:
+
+- 1 week ahead
+- 2 weeks ahead
+- 4 weeks ahead
+
+The geographic forecasting pipeline:
+
+1. Loads the geographic and emerging-topic datasets.
+2. Validates the input data and checks for missing or duplicate records.
+3. Merges the geographic scores with the emerging-topic labels.
+4. Creates future prediction targets for each forecast horizon.
+5. Creates lag features from previous state-level scores.
+6. Removes incomplete rows.
+7. Splits the data into training, validation, and testing sets.
+8. Trains separate Gradient Boosting regression models for each forecast horizon.
+9. Evaluates the models using MAE and RMSE.
+10. Generates forecasts from the detected emergence events.
+
+The main functions used in this stage are:
+
+```text
+load_geographic_data()
+load_emerging_data()
+validate_data()
+merge_data()
+create_prediction_targets()
+create_lag_features()
+prepare_model_data()
+split_model_data()
+train_gradient_boosting()
+validate_models()
+forecast_from_emergence()
+test_models()
