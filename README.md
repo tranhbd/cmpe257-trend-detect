@@ -8,7 +8,7 @@ This project uses weekly Google Trends data to study when topics begin to trend 
 
 The processed CSV files are included in `data/`. You can use these files and skip the data collection and preprocessing.
 
-From the project folder, install the dependecies:
+From the project folder, install the dependencies:
 
 ```bash
 pip install pandas numpy scikit-learn
@@ -19,7 +19,7 @@ We used Wikipedia categories to identify candidate topics. Then for each topic, 
 
 ## Data preprocessing
 
-We format the data and remove duplicates. Then apply the Hamed-Rao modified Mann-Kendall test and Sen's slope to determine the emerging events. We check 12-week windows of search interest and moving the 4 weeks at a time. For each window, we identify emerging events using 25% growth between the first and last four week averages, a positive Sen's slope, and a Mann-Kendall test with `p < 0.05`.
+We format the data and remove duplicates. Then apply the Hamed-Rao modified Mann-Kendall test and Sen's slope to determine the emerging events. We check 12-week windows of search interest and moving forward by 4 weeks at a time. For each window, we identify emerging events using 25% growth between the first and last four week averages, a positive Sen's slope, and a Mann-Kendall test with `p < 0.05`.
 
 ## Stage 1 - Emerging Topic Detection
 
@@ -27,7 +27,7 @@ We use a Support Vector Machine (SVM) to classify a topic as emerging or non-eme
 
 The model trains on earlier windows from 80% of the topics. The training fits an SVM with an RBF kernel, C=1, and balanced class weights.
 
-We split the data by topic, keep 20% of the topics for testing (49 topics out of 241 topics) to see how well it detects emerging interest in unseen topics. Of the remaining 192 topics, 153 topics are used for training and 39 topics for validation. We validate with different scalar C = 0.1, 1, 10, and 100. Then retrain the SVM on all 192 topics.
+We split the data by topic, keep 20% of the topics for testing (49 topics out of 241 topics) to see how well it detects emerging interest in unseen topics. Of the remaining 192 topics, 153 topics are used for training and 39 topics for validation. We validate with different regularization values C = 0.1, 1, 10, and 100. Then retrain the SVM on all 192 topics.
 
 ## Stage 2 - Geographic forecasting
 
@@ -52,6 +52,18 @@ The geographic forecasting pipeline:
 9. Evaluates the models using MAE and RMSE.
 10. Generates forecasts from the detected emergence events.
 
+## Stage 2 - Geographic Forecasting Results
+
+The Gradient Boosting models were evaluated using mean absolute error (MAE) and root mean squared error (RMSE).
+
+| Forecast horizon | MAE | RMSE |
+|---|---:|---:|
+| 1 week ahead | 8.72 | 16.54 |
+| 2 weeks ahead | 9.60 | 17.49 |
+| 4 weeks ahead | 10.69 | 18.79 |
+
+The one-week model produced the lowest error. Forecasting became more difficult as the prediction horizon increased because the model used only recent state-level search-interest scores and did not explicitly model seasonal patterns or sudden changes in interest.
+
 The main functions used in this stage are:
 
 ```text
@@ -67,3 +79,5 @@ train_gradient_boosting()
 validate_models()
 forecast_from_emergence()
 test_models()
+
+
