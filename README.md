@@ -6,7 +6,7 @@ This project uses weekly Google Trends data to study when topics begin to trend 
 
 ## Installation
 
-The processed CSV files are included in `data/`. You can use these files and skip the data collection and preprocessing.
+The processed CSV files are included in `data/`. You can use these files and skip the data collection and preprocessing as they might take very long time.
 
 From the project folder, install the dependencies:
 
@@ -79,3 +79,20 @@ train_gradient_boosting()
 validate_models()
 forecast_from_emergence()
 test_models()
+```
+## Live testing (main.py)
+The `main.py` script integrates both stages and allows users to test a topic of their choice. This include any topic or query outside the dataset.
+Run the following command from the project directory.
+
+```bash
+python main.py
+```
+
+The program first trains and evaluate both stages using the prepared datasets. Once training is complete, the user is prompted to enter a topic.
+
+1. **Stage 1 — Emergence Detection:** Retrieve 12 weeks of U.S. search interest from Google Trends and display both the statistical labeling result and the SVM prediction. If the SVM classifies the topic as non-emerging, the program stops.
+2. **Stage 2 — Geographic Forecasting:** For an emerging topic, retrieve three weeks of search interest for each of the 15 selected states and predict interest 1, 2, and 4 weeks ahead. The program displays the predicted and actual scores for comparison.
+
+The cutoff date is set four weeks before the latest completed week to allow comparison between forecasts and actual observations.
+
+> **Note:** Google Trends may temporarily limit requests (HTTP 429), which can delay or interrupt data collection, especially for stage 2. Queries we used to test out the full system are "Halloween costumes" and "chromosomes".
