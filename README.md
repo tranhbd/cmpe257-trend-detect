@@ -79,5 +79,3 @@ train_gradient_boosting()
 validate_models()
 forecast_from_emergence()
 test_models()
-
-
